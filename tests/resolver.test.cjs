@@ -34,7 +34,7 @@ test("resolves root names and subdomains without sending account data", async (t
 
 test("rejects foreign chains, namespace mismatches, and deeper subdomains without lookup", async (t) => {
   const fetcher = t.mock.method(globalThis, "fetch", async () => { throw new Error("unexpected lookup"); });
-  for (const [chain, domain] of [["eip155:1", "maya.ink"], [chainId, "maya.abs"], [chainId, "a.b.maya.ink"]])
+  for (const [chain, domain] of [["eip155:1", "maya.ink"], ["eip155:057073", "maya.ink"], [chainId, "maya.abs"], [chainId, "a.b.maya.ink"]])
     assert.equal(await onNameLookup({chainId: chain, domain}), null);
   assert.equal(fetcher.mock.callCount(), 0);
 });
