@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const {createHash} = require("node:crypto");
+const {validateFetchedSnap, VirtualFile} = require("@metamask/snaps-utils");
 const {readFileSync} = require("node:fs");
 const {test} = require("node:test");
 const {onNameLookup, onRpcRequest} = require("../dist/bundle.js");
@@ -8,9 +8,15 @@ const manifest = require("../snap.manifest.json");
 const chainId = "eip155:57073";
 const address = "0x0000000000000000000000000000000000000001";
 
-test("the manifest matches the generated bundle", () => {
-  const bundle = readFileSync(manifest.source.location.npm.filePath);
-  assert.equal(manifest.source.shasum, createHash("sha256").update(bundle).digest("base64"));
+test("MetaMask validates the manifest, bundle checksum, and SVG icon", async () => {
+  const {filePath, iconPath} = manifest.source.location.npm;
+  await validateFetchedSnap({
+    manifest: new VirtualFile({path: "snap.manifest.json", value: "", result: manifest}),
+    sourceCode: new VirtualFile({path: filePath, value: readFileSync(filePath)}),
+    svgIcon: new VirtualFile({path: iconPath, value: readFileSync(iconPath)}),
+    auxiliaryFiles: [],
+    localizationFiles: [],
+  });
   assert.equal(manifest.version, require("../package.json").version);
 });
 

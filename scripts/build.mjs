@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { getSnapChecksum, validateFetchedSnap, VirtualFile } from "@metamask/snaps-utils";
 import { readFile, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 
@@ -20,5 +20,13 @@ if (manifest.version !== metadata.version || location.packageName !== metadata.n
 if (location.filePath !== bundle || manifest.repository.url !== metadata.repository.url) {
   throw new Error("Snap source paths must match the package and repository.");
 }
-manifest.source.shasum = createHash("sha256").update(await readFile(bundle)).digest("base64");
+const files = {
+  manifest: new VirtualFile({ path: "snap.manifest.json", value: "", result: manifest }),
+  sourceCode: new VirtualFile({ path: bundle, value: await readFile(bundle) }),
+  svgIcon: new VirtualFile({ path: location.iconPath, value: await readFile(location.iconPath) }),
+  auxiliaryFiles: [],
+  localizationFiles: [],
+};
+manifest.source.shasum = await getSnapChecksum(files);
+await validateFetchedSnap(files);
 await writeFile("snap.manifest.json", JSON.stringify(manifest, null, 2) + "\n");

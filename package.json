@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@metamask/snaps-sdk": "13.1.0",
-    "esbuild": "0.27.7"
+    "esbuild": "0.27.7",
+    "@metamask/snaps-utils": "12.6.6"
   }
 }
