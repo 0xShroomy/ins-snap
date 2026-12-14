@@ -10,6 +10,8 @@ Use Node.js 24 and npm. In the standalone [source repository](https://github.com
 
 ## Submit to MetaMask
 
-After the registry is live, test a registered .ink name on Ink in MetaMask Flask. The package is `@ink-name-service/resolver-snap` and its Snap ID is `npm:@ink-name-service/resolver-snap`. Publish the tested version to npm under the INS scope, then submit that version to the MetaMask team for allowlisting. The INS site can expose its Install button once the package is published and approved.
+MetaMask has [paused new third-party Snap submissions](https://docs.metamask.com/snaps/how-to/get-allowlisted/). The INS resolver needs MetaMask allowlisting before it can be installed in the standard extension.
+
+After the registry is live, test a registered .ink name on Ink in MetaMask Flask. The package is `@ink-name-service/resolver-snap` and its Snap ID is `npm:@ink-name-service/resolver-snap`. Publish the tested version to npm under the INS scope, then submit that version for allowlisting when submissions reopen. The INS site can expose its Install button once the package is published and approved.
 
 [Publish a Snap](https://docs.metamask.com/snaps/how-to/publish-a-snap/) · [Get allowlisted](https://docs.metamask.com/snaps/how-to/get-allowlisted/)
