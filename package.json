@@ -1,0 +1,32 @@
+{
+  "name": "@ink-name-service/resolver-snap",
+  "version": "0.1.0",
+  "main": "./dist/bundle.js",
+  "files": [
+    "dist",
+    "images",
+    "snap.manifest.json",
+    "PRIVACY.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0xShroomy/ins-snap.git"
+  },
+  "description": "Resolve .ink names in MetaMask on Ink Mainnet.",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "@metamask/snaps-sdk": "13.1.0",
+    "esbuild": "0.27.7"
+  }
+}

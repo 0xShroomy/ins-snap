@@ -1,0 +1,38 @@
+{
+  "version": "0.1.0",
+  "description": "Resolve Ink Name Service names on Ink.",
+  "proposedName": "Ink Name Service",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0xShroomy/ins-snap.git"
+  },
+  "source": {
+    "shasum": "qrRiP9QKpkca1EMmcDVmtz5oaMfXIZnEQsICGrFv15g=",
+    "location": {
+      "npm": {
+        "filePath": "dist/bundle.js",
+        "packageName": "@ink-name-service/resolver-snap",
+        "registry": "https://registry.npmjs.org/",
+        "iconPath": "images/icon.svg"
+      }
+    }
+  },
+  "initialPermissions": {
+    "endowment:name-lookup": {
+      "chains": [
+        "eip155:57073"
+      ],
+      "matchers": {
+        "tlds": [
+          "ink"
+        ]
+      }
+    },
+    "endowment:rpc": {
+      "dapps": true,
+      "snaps": false
+    },
+    "endowment:network-access": {}
+  },
+  "manifestVersion": "0.1"
+}
