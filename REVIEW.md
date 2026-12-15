@@ -14,14 +14,15 @@ Use `npm:@inknameservice/resolver-snap` with version `0.2.1`. Standard MetaMask 
 
 ## MetaMask Flask
 
-Tested with [MetaMask Flask 13.61.0-flask.0](https://github.com/MetaMask/metamask-extension/releases/tag/v13.61.0) in Chromium 160.0.8195.19 using a separate profile and an unfunded test wallet. The local installation used files extracted from the release tarball. No transaction was signed or broadcast.
+Tested with [MetaMask Flask 13.61.0-flask.0](https://github.com/MetaMask/metamask-extension/releases/tag/v13.61.0) in Chromium 160.0.8195.19 using a separate profile and an unfunded test wallet. After testing the local archive, we removed every Snap from that profile, requested version `0.2.1` from npm on the INS origin and repeated the checks below. The screenshots show the npm installation. No transaction was signed or broadcast.
 
 | Check | Result |
 | --- | --- |
+| [Install from npm](review/flask-details.png) | Flask presented the [three expected permissions](review/flask-permissions.png). `wallet_getSnaps` returned only `npm:@inknameservice/resolver-snap`, enabled at version `0.2.1`. |
 | [Forward lookup in Send](review/flask-root.png) | On Ink, `0xjacktr.ink` resolved to the full address returned by the live INS record. Flask attributed the result to Ink Name Service. |
 | [Reverse lookup in the nickname menu](review/flask-reverse.png) | For that address, Flask suggested `0xjacktr.ink` after the Snap queried both reverse and forward endpoints. The zero-value preview was cancelled. |
 | [Subdomain test with a fixture](review/flask-sub.png) | For `ava.studio.ink`, the test browser supplied a controlled API response. Send and the RPC returned the fixture address. No live subdomain was available in the registry snapshot checked at Ink block 63,872,205. |
-| No match | A missing name, `a.b.c.ink` and a request for Ethereum Mainnet returned `null` via RPC. |
+| [No match in Send](review/flask-unknown.png) | Flask displayed no address for an unregistered name. A missing name, `a.b.c.ink` and a request for Ethereum Mainnet returned `null` via RPC. |
 | Origin enforcement | A connected local test site received error 4100. The INS origin could still resolve the live name. |
 | Invalid requests | An unsupported method returned −32601 and invalid parameters returned −32602. A subsequent valid request succeeded without a Snap crash. |
 
@@ -53,6 +54,8 @@ curl --fail --silent --show-error \
 cmp inknameservice-resolver-snap-0.2.1.tgz registry.tgz
 shasum -a 256 registry.tgz
 ```
+
+The public npm download, the [GitHub release archive](https://github.com/0xShroomy/ins-snap/releases/tag/v0.2.1) and the clean build matched byte for byte. MetaMask’s `getSnapChecksum` and `validateFetchedSnap` from `@metamask/snaps-utils@12.6.6` independently verified the downloaded files. We also exercised the published Snap with `@metamask/snaps-simulation@1.4.1` for forward, reverse, unknown-name and wrong-chain cases.
 
 All 10 tests passed with strict TypeScript checking. The locked dependency audit reported zero known vulnerabilities. The build pins the transitive `uuid` dependency to 11.1.1 to avoid affected older versions. The published bundle includes only the code needed at runtime and ships with [third-party notices](THIRD_PARTY_NOTICES.md).
 
