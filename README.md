@@ -4,7 +4,7 @@ Resolve `.ink` names in MetaMask on Ink Mainnet (`eip155:57073`). The resolver s
 
 | Release | Details |
 | --- | --- |
-| Version | [0.2.0 on npm](https://www.npmjs.com/package/@inknameservice/resolver-snap/v/0.2.0) |
+| Version | [0.2.1 on npm](https://www.npmjs.com/package/@inknameservice/resolver-snap/v/0.2.1) |
 | Snap ID | `npm:@inknameservice/resolver-snap` |
 | Review | [Build, Snapper results and Flask checks](https://github.com/0xShroomy/ins-snap/blob/main/REVIEW.md) |
 | Project | [Ink Name Service](https://inknameservice.xyz) · [Privacy](PRIVACY.md) · [Support](https://github.com/0xShroomy/ins-snap/issues) |
@@ -35,7 +35,7 @@ npm audit
 npm pack --dry-run
 ```
 
-The build produces `dist/bundle.js` and writes the manifest checksum. The package contains only the bundle, icon, manifest, package metadata, README, privacy notice and license. There are no runtime dependencies.
+The build produces `dist/bundle.js` and writes the manifest checksum. The package contains only the bundle, icon, manifest, package metadata, README, privacy notice, license and third-party notices. The bundle includes MetaMask’s error classes. No other packages need to be installed at runtime.
 
 ## Test in MetaMask Flask
 
@@ -46,7 +46,7 @@ The build produces `dist/bundle.js` and writes the manifest checksum. The packag
 ```js
 await window.ethereum.request({
   method: "wallet_requestSnaps",
-  params: { "npm:@inknameservice/resolver-snap": { version: "0.2.0" } }
+  params: { "npm:@inknameservice/resolver-snap": { version: "0.2.1" } }
 });
 ```
 

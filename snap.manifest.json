@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Resolve Ink Name Service names on Ink.",
   "proposedName": "Ink Name Service",
   "repository": {
@@ -7,7 +7,7 @@
     "url": "https://github.com/0xShroomy/ins-snap.git"
   },
   "source": {
-    "shasum": "U8PoZgBPvDwDLBpLvgAlR2jd93HpdDiL/oJMzhrSBRQ=",
+    "shasum": "lwl5uw1fqRz07CCZL+cvx1a76GTPPj1Zd7GCfKYEv1Y=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",

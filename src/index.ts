@@ -1,3 +1,9 @@
+import {
+  InvalidParamsError,
+  MethodNotFoundError,
+  UnauthorizedError,
+} from "@metamask/snaps-sdk";
+
 type LookupRequest = { chainId: string; domain?: string; address?: string };
 type LookupResult =
   | {
@@ -142,10 +148,10 @@ export const onRpcRequest = async ({
   request,
 }: RpcRequest): Promise<string | null> => {
   if (origin !== "https://inknameservice.xyz") {
-    throw new Error("Unauthorized INS origin");
+    throw new UnauthorizedError("Unauthorized INS origin");
   }
   if (request.method !== "resolve_domain")
-    throw new Error("Unsupported INS method");
+    throw new MethodNotFoundError("Unsupported INS method");
   const input = request.params;
   if (
     !input ||
@@ -153,7 +159,7 @@ export const onRpcRequest = async ({
     typeof input.domain !== "string" ||
     typeof input.chainId !== "number"
   ) {
-    throw new Error("Provide an Ink chain ID and a .ink name");
+    throw new InvalidParamsError("Provide an Ink chain ID and a .ink name");
   }
   const name = canonicalName(input.domain);
   return input.chainId === inkChain && name ? resolve(name) : null;

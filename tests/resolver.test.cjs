@@ -242,3 +242,19 @@ test("RPC checks the exact INS origin before lookup or method dispatch", async (
   }
   assert.equal(calls.mock.callCount(), 0);
 });
+
+test("Flask recognizes expected RPC rejections as handled Snap errors", async () => {
+  const { isSnapError } = require("@metamask/snaps-sdk");
+  const request = { method: "resolve_domain", params: {} };
+  for (const [args, code] of [
+    [{ origin: "https://example.org", request }, 4100],
+    [{ origin, request: { method: "unknown" } }, -32601],
+    [{ origin, request }, -32602],
+  ]) {
+    await assert.rejects(onRpcRequest(args), (error) => {
+      assert.equal(isSnapError(error), true);
+      assert.equal(error.code, code);
+      return true;
+    });
+  }
+});

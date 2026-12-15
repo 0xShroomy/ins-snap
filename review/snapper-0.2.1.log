@@ -1,0 +1,120 @@
+2026-12-15T21:52:22.596Z [debug]: Running detectors: ConsoleLog, DangerousFunctions, DeprecatedFunctions, HardcodedSecrets, ExcessiveComments, InsecureRandomness, UnusedFunctions, UnusedImports, UnusedVariables, LeftoverTODOs, InsecureCryptoLibraries, InsecureCryptography, UsedBeforeDefinedFunctions, UsedBeforeDefinedArrowFunctions, UsedBeforeDefinedInterfaces, UnusedPermissions, DeprecatedPermissions, DependencyOutdated, DependencyVersioning, LackOfExceptionHandling, originValidation, PotentialOutdatedEngine, MissingExplicitStrictTypeChecking, BroadPermissions, FloatingPointPrecision, UnhandledPromiseRejection, ImproperTypeUsage, ESLinting
+2026-12-15T21:52:22.739Z [debug]: Processing project: ./tsconfig.json
+2026-12-15T21:52:22.739Z [info]: Processing 4 files in .
+2026-12-15T21:52:22.739Z [debug]: Processing file: ./package.json
+2026-12-15T21:52:22.740Z [debug]: Running detector: DependencyOutdated
+2026-12-15T21:52:22.741Z [debug]: A temporary folder was created at <temporary-directory>
+2026-12-15T21:52:22.744Z [debug]: [DependencyOutdated] Detected package manager: npm
+2026-12-15T21:52:22.744Z [debug]: PackageManager version in package.json:
+2026-12-15T21:52:22.745Z [debug]: [DependencyOutdated] No dependencies with 'workspace:^' found, no update needed.
+2026-12-15T21:52:22.745Z [debug]: [DependencyOutdated] Creating lockfile...
+2026-12-15T21:52:22.745Z [debug]: Running command: 'npm install --silent --package-lock-only --legacy-peer-deps --prefix "<temporary-directory>"' in <temporary-directory>
+2026-12-15T21:52:23.377Z [debug]: Command output:
+2026-12-15T21:52:23.377Z [debug]: [DependencyOutdated] Lockfile created successfully
+2026-12-15T21:52:23.377Z [debug]: Running command: 'npx audit-ci --output-format json --pass-enoaudit --report-type full' in <temporary-directory>
+2026-12-15T21:52:24.450Z [debug]: Command output: {
+  "auditReportVersion": 2,
+  "vulnerabilities": {},
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 1,
+      "dev": 134,
+      "optional": 26,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 134
+    }
+  }
+}
+
+2026-12-15T21:52:24.451Z [debug]: Found 0 issues
+2026-12-15T21:52:24.451Z [debug]: Running detector: DependencyVersioning
+2026-12-15T21:52:24.451Z [debug]: Found 0 issues
+2026-12-15T21:52:24.451Z [debug]: Running detector: originValidation
+2026-12-15T21:52:24.451Z [debug]: Starting the Snap server...
+2026-12-15T21:52:24.453Z [debug]: Waiting for the Snap server to start...
+2026-12-15T21:52:25.193Z [debug]: Command Output:
+2026-12-15T21:52:29.458Z [debug]: Connecting to the Snap server...
+Removing unpermitted intrinsics
+
+  Removing intrinsics.Promise.try
+
+  Removing intrinsics.%InitialMath%.f16round
+
+  Removing intrinsics.%SharedMath%.f16round
+
+  Removing intrinsics.%AsyncIteratorPrototype%.@@asyncDispose
+
+  Removing intrinsics.%IteratorPrototype%.@@dispose
+
+  Removing intrinsics.%DataViewPrototype%.getFloat16
+
+  Removing intrinsics.%DataViewPrototype%.setFloat16
+
+MetaMask: Connected to chain with ID "0x01".
+
+2026-12-15T21:52:29.619Z [debug]: Connected to the Snap server.
+2026-12-15T21:52:29.622Z [debug]: Found 0 issues
+2026-12-15T21:52:29.622Z [debug]: Running detector: PotentialOutdatedEngine
+2026-12-15T21:52:29.622Z [debug]: Found 0 issues
+2026-12-15T21:52:29.622Z [debug]: Processing file: ./snap.manifest.json
+2026-12-15T21:52:29.623Z [debug]: Running detector: UnusedPermissions
+2026-12-15T21:52:29.623Z [debug]: Found 0 issues
+2026-12-15T21:52:29.623Z [debug]: Running detector: DeprecatedPermissions
+2026-12-15T21:52:29.623Z [debug]: Found 0 issues
+2026-12-15T21:52:29.623Z [debug]: Running detector: BroadPermissions
+2026-12-15T21:52:29.623Z [debug]: Found 0 issues
+2026-12-15T21:52:29.623Z [debug]: Processing file: ./src/index.ts
+2026-12-15T21:52:29.623Z [debug]: Running detector: ConsoleLog
+2026-12-15T21:52:29.625Z [debug]: Found 0 issues
+2026-12-15T21:52:29.625Z [debug]: Running detector: DangerousFunctions
+2026-12-15T21:52:29.627Z [debug]: Found 0 issues
+2026-12-15T21:52:29.627Z [debug]: Running detector: DeprecatedFunctions
+2026-12-15T21:52:29.628Z [debug]: Found 0 issues
+2026-12-15T21:52:29.628Z [debug]: Running detector: HardcodedSecrets
+2026-12-15T21:52:29.631Z [debug]: Found 0 issues
+2026-12-15T21:52:29.631Z [debug]: Running detector: ExcessiveComments
+2026-12-15T21:52:29.631Z [debug]: Found 0 issues
+2026-12-15T21:52:29.631Z [debug]: Running detector: InsecureRandomness
+2026-12-15T21:52:29.631Z [debug]: Found 0 issues
+2026-12-15T21:52:29.631Z [debug]: Running detector: UnusedFunctions
+2026-12-15T21:52:29.632Z [debug]: Found 0 issues
+2026-12-15T21:52:29.632Z [debug]: Running detector: UnusedImports
+2026-12-15T21:52:29.633Z [debug]: Found 0 issues
+2026-12-15T21:52:29.633Z [debug]: Running detector: UnusedVariables
+2026-12-15T21:52:29.672Z [debug]: Found 0 issues
+2026-12-15T21:52:29.672Z [debug]: Running detector: LeftoverTODOs
+2026-12-15T21:52:29.674Z [debug]: Found 0 issues
+2026-12-15T21:52:29.674Z [debug]: Running detector: InsecureCryptoLibraries
+2026-12-15T21:52:29.674Z [debug]: Found 0 issues
+2026-12-15T21:52:29.674Z [debug]: Running detector: InsecureCryptography
+2026-12-15T21:52:29.675Z [debug]: Found 0 issues
+2026-12-15T21:52:29.675Z [debug]: Running detector: UsedBeforeDefinedFunctions
+2026-12-15T21:52:29.676Z [debug]: Found 0 issues
+2026-12-15T21:52:29.676Z [debug]: Running detector: UsedBeforeDefinedArrowFunctions
+2026-12-15T21:52:29.677Z [debug]: Found 0 issues
+2026-12-15T21:52:29.677Z [debug]: Running detector: UsedBeforeDefinedInterfaces
+2026-12-15T21:52:29.677Z [debug]: Found 0 issues
+2026-12-15T21:52:29.677Z [debug]: Running detector: LackOfExceptionHandling
+2026-12-15T21:52:29.678Z [debug]: Found 0 issues
+2026-12-15T21:52:29.678Z [debug]: Running detector: FloatingPointPrecision
+2026-12-15T21:52:29.678Z [debug]: Found 0 issues
+2026-12-15T21:52:29.678Z [debug]: Running detector: UnhandledPromiseRejection
+2026-12-15T21:52:29.678Z [debug]: Found 0 issues
+2026-12-15T21:52:29.678Z [debug]: Running detector: ImproperTypeUsage
+2026-12-15T21:52:29.679Z [debug]: Found 0 issues
+2026-12-15T21:52:29.679Z [debug]: Running detector: ESLinting
+2026-12-15T21:52:30.605Z [debug]: Found 0 issues
+2026-12-15T21:52:30.605Z [debug]: Processing file: ./tsconfig.json
+2026-12-15T21:52:30.605Z [debug]: Running detector: MissingExplicitStrictTypeChecking
+2026-12-15T21:52:30.605Z [debug]: Found 0 issues
+2026-12-15T21:52:30.605Z [info]: Total issues found: 0
+2026-12-15T21:52:30.606Z [info]: No findings to report.

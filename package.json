@@ -1,12 +1,13 @@
 {
   "name": "@inknameservice/resolver-snap",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "main": "./dist/bundle.js",
   "files": [
     "dist/bundle.js",
     "images/icon.svg",
     "snap.manifest.json",
-    "PRIVACY.md"
+    "PRIVACY.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "repository": {
     "type": "git",
@@ -26,11 +27,15 @@
     "node": "24.x"
   },
   "devDependencies": {
+    "@metamask/snaps-sdk": "13.1.0",
     "esbuild": "0.28.2",
     "typescript": "5.9.3"
   },
   "homepage": "https://inknameservice.xyz",
   "bugs": {
     "url": "https://github.com/0xShroomy/ins-snap/issues"
+  },
+  "overrides": {
+    "uuid": "11.1.1"
   }
 }
