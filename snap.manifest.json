@@ -7,11 +7,11 @@
     "url": "https://github.com/0xShroomy/ins-snap.git"
   },
   "source": {
-    "shasum": "NFprH9gBzidVGSXygBQ/o1IHPeBHKD2mAz460/0mAbI=",
+    "shasum": "U8PoZgBPvDwDLBpLvgAlR2jd93HpdDiL/oJMzhrSBRQ=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",
-        "packageName": "@ink-name-service/resolver-snap",
+        "packageName": "@inknameservice/resolver-snap",
         "registry": "https://registry.npmjs.org/",
         "iconPath": "images/icon.svg"
       }

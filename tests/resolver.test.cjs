@@ -1,30 +1,38 @@
 const assert = require("node:assert/strict");
-const { validateFetchedSnap, VirtualFile } = require("@metamask/snaps-utils");
+const { snapChecksum } = require("../scripts/checksum.mjs");
 const { readFileSync } = require("node:fs");
 const { test } = require("node:test");
 const { onNameLookup, onRpcRequest } = require("../dist/bundle.js");
 const manifest = require("../snap.manifest.json");
 
+const origin = "https://inknameservice.xyz";
 const chainId = "eip155:57073";
 const address = "0x0000000000000000000000000000000000000001";
 
-test("MetaMask validates the manifest, bundle checksum, and SVG icon", async () => {
-  const { filePath, iconPath } = manifest.source.location.npm;
-  await validateFetchedSnap({
-    manifest: new VirtualFile({
-      path: "snap.manifest.json",
-      value: "",
-      result: manifest,
-    }),
-    sourceCode: new VirtualFile({
-      path: filePath,
-      value: readFileSync(filePath),
-    }),
-    svgIcon: new VirtualFile({ path: iconPath, value: readFileSync(iconPath) }),
-    auxiliaryFiles: [],
-    localizationFiles: [],
-  });
+test("manifest binds the bundle, icon, registry and published identity", () => {
+  const { filePath, iconPath, packageName } = manifest.source.location.npm;
+  const bundle = readFileSync(filePath);
+  const icon = readFileSync(iconPath);
+  const checksum = manifest.source.shasum;
+  assert.equal(snapChecksum(manifest, bundle, icon), checksum);
+  assert.notEqual(
+    snapChecksum(manifest, bundle, Buffer.from("changed")),
+    checksum,
+  );
+  assert.notEqual(
+    snapChecksum(manifest, Buffer.from("changed"), icon),
+    checksum,
+  );
+  assert.equal(packageName, require("../package.json").name);
   assert.equal(manifest.version, require("../package.json").version);
+  assert.deepEqual(manifest.initialPermissions, {
+    "endowment:name-lookup": {
+      chains: ["eip155:57073"],
+      matchers: { tlds: ["ink"] },
+    },
+    "endowment:rpc": { dapps: true, snaps: false },
+    "endowment:network-access": {},
+  });
 });
 
 test("resolves root names and subdomains without sending account data", async (t) => {
@@ -45,6 +53,7 @@ test("resolves root names and subdomains without sending account data", async (t
   );
   assert.equal(
     await onRpcRequest({
+      origin,
       request: {
         method: "resolve_domain",
         params: { chainId: 57073, domain: "ava.studio.ink" },
@@ -167,15 +176,16 @@ test("rejects malformed, ambiguous or non-ASCII input before network access", as
     assert.equal(await onNameLookup({ chainId, ...input }), null);
   }
   await assert.rejects(
-    onRpcRequest({ request: { method: "send_transaction" } }),
+    onRpcRequest({ origin, request: { method: "send_transaction" } }),
     /Unsupported/,
   );
   await assert.rejects(
-    onRpcRequest({ request: { method: "resolve_domain", params: [] } }),
+    onRpcRequest({ origin, request: { method: "resolve_domain", params: [] } }),
     /Provide/,
   );
   assert.equal(
     await onRpcRequest({
+      origin,
       request: {
         method: "resolve_domain",
         params: { chainId: 1, domain: "studio.ink" },
@@ -205,4 +215,30 @@ test("refuses a different name, missing address, zero address and HTTP errors", 
     );
     assert.equal(await onNameLookup({ chainId, domain: name }), null);
   }
+});
+
+test("RPC checks the exact INS origin before lookup or method dispatch", async (t) => {
+  const calls = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("unexpected lookup");
+  });
+  for (const other of [
+    undefined,
+    "null",
+    "http://inknameservice.xyz",
+    "https://inknameservice.xyz.evil.example",
+    "https://inknameservice.xyz@other.example",
+    "https://inknameservice.xyz:8080",
+    "http://localhost:8080",
+  ]) {
+    for (const method of ["resolve_domain", "hello"]) {
+      await assert.rejects(
+        onRpcRequest({
+          origin: other,
+          request: { method, params: { chainId: 57073, domain: "studio.ink" } },
+        }),
+        /Unauthorized INS origin/,
+      );
+    }
+  }
+  assert.equal(calls.mock.callCount(), 0);
 });

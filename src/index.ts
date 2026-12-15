@@ -1,13 +1,36 @@
-import type {
-  OnNameLookupHandler,
-  OnRpcRequestHandler,
-} from "@metamask/snaps-sdk";
+type LookupRequest = { chainId: string; domain?: string; address?: string };
+type LookupResult =
+  | {
+      resolvedAddresses: {
+        resolvedAddress: string;
+        protocol: string;
+        domainName: string;
+      }[];
+    }
+  | { resolvedDomains: { protocol: string; resolvedDomain: string }[] }
+  | null;
+type RpcRequest = {
+  origin: string;
+  request: { method: string; params?: Record<string, unknown> | unknown[] };
+};
+type RegistryResponse = {
+  chainId?: unknown;
+  ready?: unknown;
+  domain?: { name?: unknown; address?: unknown };
+  address?: unknown;
+  name?: unknown;
+};
 
 const inkChain = 57073;
 const protocol = "Ink Name Service";
 const fullName =
   /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)?\.ink$/;
 
+/**
+ * Validate an ASCII root or one subdomain before lowercasing.
+ * @param value - Untrusted name.
+ * @returns The normalized name, or null for unsupported input.
+ */
 function canonicalName(value: unknown): string | null {
   // Restrict input before case folding so non-ASCII lookalikes cannot become valid names.
   if (
@@ -20,6 +43,11 @@ function canonicalName(value: unknown): string | null {
   return fullName.test(name) ? name : null;
 }
 
+/**
+ * Check for a nonzero Ethereum address.
+ * @param value - Candidate address.
+ * @returns Whether the destination is usable.
+ */
 function isDestination(value: unknown): value is string {
   return (
     typeof value === "string" &&
@@ -28,7 +56,12 @@ function isDestination(value: unknown): value is string {
   );
 }
 
-async function lookup(path: string) {
+/**
+ * Read public registry data without sending browser credentials.
+ * @param path - Relative endpoint and encoded query.
+ * @returns The Ink response, or null if unavailable or on a different chain.
+ */
+async function lookup(path: string): Promise<RegistryResponse | null> {
   try {
     const response = await fetch("https://inknameservice.xyz/api/ins/" + path, {
       credentials: "omit",
@@ -41,13 +74,18 @@ async function lookup(path: string) {
         : {}),
     });
     if (!response.ok) return null;
-    const result = await response.json();
+    const result: RegistryResponse | null = await response.json();
     return result?.chainId === inkChain ? result : null;
   } catch {
     return null;
   }
 }
 
+/**
+ * Check that the resolver returned the exact requested name.
+ * @param name - Normalized name.
+ * @returns Its validated destination, or null.
+ */
 async function resolve(name: string): Promise<string | null> {
   const result = await lookup("resolve?name=" + encodeURIComponent(name));
   if (result?.ready !== true || result.domain?.name !== name) return null;
@@ -55,6 +93,11 @@ async function resolve(name: string): Promise<string | null> {
   return isDestination(address) ? address : null;
 }
 
+/**
+ * Confirm that a primary name resolves back to the requested address.
+ * @param address - Validated destination.
+ * @returns The matching primary name, or null.
+ */
 async function reverse(address: string): Promise<string | null> {
   const target = address.toLowerCase();
   const result = await lookup("reverse?address=" + target);
@@ -69,11 +112,11 @@ async function reverse(address: string): Promise<string | null> {
   return name;
 }
 
-export const onNameLookup: OnNameLookupHandler = async ({
+export const onNameLookup = async ({
   chainId,
   domain,
   address,
-}) => {
+}: LookupRequest): Promise<LookupResult> => {
   if (chainId !== "eip155:57073") return null;
   if (domain !== undefined) {
     const name = canonicalName(domain);
@@ -94,7 +137,13 @@ export const onNameLookup: OnNameLookupHandler = async ({
     : null;
 };
 
-export const onRpcRequest: OnRpcRequestHandler = async ({ request }) => {
+export const onRpcRequest = async ({
+  origin,
+  request,
+}: RpcRequest): Promise<string | null> => {
+  if (origin !== "https://inknameservice.xyz") {
+    throw new Error("Unauthorized INS origin");
+  }
   if (request.method !== "resolve_domain")
     throw new Error("Unsupported INS method");
   const input = request.params;

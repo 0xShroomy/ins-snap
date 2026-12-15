@@ -1,10 +1,10 @@
 {
-  "name": "@ink-name-service/resolver-snap",
+  "name": "@inknameservice/resolver-snap",
   "version": "0.2.0",
   "main": "./dist/bundle.js",
   "files": [
-    "dist",
-    "images",
+    "dist/bundle.js",
+    "images/icon.svg",
     "snap.manifest.json",
     "PRIVACY.md"
   ],
@@ -19,15 +19,18 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test",
+    "test": "tsc --noEmit && npm run build && node --test",
     "prepack": "npm run build"
   },
   "engines": {
     "node": "24.x"
   },
   "devDependencies": {
-    "@metamask/snaps-sdk": "13.1.0",
-    "esbuild": "0.27.7",
-    "@metamask/snaps-utils": "12.6.6"
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "homepage": "https://inknameservice.xyz",
+  "bugs": {
+    "url": "https://github.com/0xShroomy/ins-snap/issues"
   }
 }

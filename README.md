@@ -1,25 +1,66 @@
-# Ink Name Service resolver
+# Ink Name Service
 
-Resolve .ink names like studio.ink and one level of subdomains like ava.studio.ink in MetaMask on Ink Mainnet (CAIP-2 `eip155:57073`). The resolver checks the public INS API response against the requested chain and name, rejecting malformed or zero addresses. For reverse lookups it checks the returned primary name against the forward record and only shows it when both agree. A missing record, offline registry or failed request returns no match.
+Resolve `.ink` names in MetaMask on Ink Mainnet (`eip155:57073`). The resolver supports root names such as `studio.ink` and one subdomain level such as `ava.studio.ink`. Reverse lookups only return a primary name if its forward record points to the same address.
 
-The Snap trusts the INS HTTPS service for public chain data. Always verify the destination before sending funds. Its lookup permission is restricted to Ink Mainnet and the .ink suffix.
+| Release | Details |
+| --- | --- |
+| Version | [0.2.0 on npm](https://www.npmjs.com/package/@inknameservice/resolver-snap/v/0.2.0) |
+| Snap ID | `npm:@inknameservice/resolver-snap` |
+| Review | [Build, Snapper results and Flask checks](https://github.com/0xShroomy/ins-snap/blob/main/REVIEW.md) |
+| Project | [Ink Name Service](https://inknameservice.xyz) · [Privacy](PRIVACY.md) · [Support](https://github.com/0xShroomy/ins-snap/issues) |
 
-The Snap requests name lookup, network access and dapp RPC access. Its optional `resolve_domain` RPC method provides the same lookup to connected dapps. It does not sign, send transactions, manage keys, or persist user data. See [Privacy](PRIVACY.md).
+Standard MetaMask distribution requires [allowlisting](https://docs.metamask.com/snaps/how-to/get-allowlisted/). Developers can test this version in a separate MetaMask Flask profile. No funded account is needed.
 
-## Build and verify
+## How lookups work
 
-Use Node.js 24 and npm. In the standalone [source repository](https://github.com/0xShroomy/ins-snap), run `npm ci`, `npm test`, and `npm pack --dry-run`. The build generates the bundle and updates its SHA-256 integrity value in the manifest.
+The Snap reads public records from the INS HTTPS API. It checks the chain ID and returned name and rejects malformed or zero addresses. Unknown names, invalid responses and network failures return no match. The resolver trusts INS for the underlying chain data. Always check the full destination before sending funds.
 
-## Submit to MetaMask
+| Permission | Purpose |
+| --- | --- |
+| `endowment:name-lookup` | Handle native forward and reverse resolution on Ink Mainnet, restricted to the `ink` suffix for names. |
+| `endowment:network-access` | Query the public [resolver](https://inknameservice.xyz/api/ins/resolve?name=0xjacktr.ink) and its reverse endpoint without credentials. |
+| `endowment:rpc` | Allow the exact origin `https://inknameservice.xyz` to call the read-only `resolve_domain` method. Other origins and methods are rejected. |
 
-MetaMask has [paused new third-party Snap submissions](https://docs.metamask.com/snaps/how-to/get-allowlisted/). The INS resolver needs MetaMask allowlisting before it can be installed in the standard extension.
+The RPC restriction does not limit MetaMask's native lookup feature. The Snap requests no keys, signing, account management or transaction permissions. It keeps no lookup history. Read the [privacy notice](PRIVACY.md) for what leaves the wallet.
 
-## Release checklist
+## Build and test
 
-1. Confirm the production registry is live on chain 57073. In MetaMask Flask, test one real root, one subdomain and a reverse lookup for an address with a matching primary name.
-2. Check that unknown names, another network and a primary name pointing elsewhere produce no match. Review the permission prompts and the privacy notice.
-3. Run the tests on the exact Git revision intended for release. Check the package file list and generated manifest checksum before publishing. Retest the published package in Flask before requesting review.
+Use Node.js 24 and npm in a clean checkout.
 
-Approval of an earlier Abstract Name Service Snap does not cover this package. The package is `@ink-name-service/resolver-snap` and its Snap ID is `npm:@ink-name-service/resolver-snap`. Publish the tested version to npm under the INS scope, then submit that version for allowlisting when submissions reopen. The INS site can expose its Install button once the package is published and approved.
+```sh
+npm ci
+npm test
+git diff --exit-code -- snap.manifest.json
+npm audit
+npm pack --dry-run
+```
 
-[Publish a Snap](https://docs.metamask.com/snaps/how-to/publish-a-snap/) · [Get allowlisted](https://docs.metamask.com/snaps/how-to/get-allowlisted/)
+The build produces `dist/bundle.js` and writes the manifest checksum. The package contains only the bundle, icon, manifest, package metadata, README, privacy notice and license. There are no runtime dependencies.
+
+## Test in MetaMask Flask
+
+1. Open a separate browser profile with Flask and select Ink Mainnet (chain ID 57073).
+2. On the [INS site](https://inknameservice.xyz), request the exact version from the browser console using the snippet below. Review the three permissions before installing.
+3. In Send, choose ETH on Ink and enter a registered name. Compare the full result with the public record. Stop at the recipient screen. No signature or transaction is needed.
+
+```js
+await window.ethereum.request({
+  method: "wallet_requestSnaps",
+  params: { "npm:@inknameservice/resolver-snap": { version: "0.2.0" } }
+});
+```
+
+The optional RPC accepts a full name and numeric chain ID on the INS origin.
+
+```js
+await window.ethereum.request({
+  method: "wallet_invokeSnap",
+  params: {
+    snapId: "npm:@inknameservice/resolver-snap",
+    request: {
+      method: "resolve_domain",
+      params: { domain: "0xjacktr.ink", chainId: 57073 }
+    }
+  }
+});
+```
